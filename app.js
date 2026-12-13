@@ -19,6 +19,15 @@ const pdfFrame = find('pdf-frame');
 const download = find('download-pdf');
 const closePdf = find('close-pdf');
 const status = find('status');
+const docsPane = find('docs-pane');
+const docsFrame = find('docs-frame');
+const docsFallback = find('docs-fallback');
+const embedTest = find('embed-test');
+const embedForm = find('embed-form');
+const embedLink = find('embed-link');
+const embedError = find('embed-error');
+const closeDocsButton = find('close-docs');
+
 
 const demoParagraphs = [
   'Partnered with engineering to deliver a shared library of reusable interface components.',
@@ -80,6 +89,44 @@ async function run(action) {
   }
 }
 
+function docUrl(id) {
+  return `https://docs.google.com/document/d/${encodeURIComponent(id)}/edit`;
+}
+
+function openDocsPane(id, tabId) {
+  const url = new URL(docUrl(id));
+  if (tabId) url.searchParams.set('tab', tabId);
+  docsFallback.href = url.href;
+  url.searchParams.set('embedded', 'true');
+  if (docsFrame.src !== url.href) docsFrame.src = url.href;
+  docsPane.hidden = false;
+}
+
+function closeDocsPane() {
+  docsPane.hidden = true;
+  docsFrame.removeAttribute('src');
+  docsFallback.removeAttribute('href');
+}
+
+embedForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const url = URL.parse(embedLink.value.trim());
+  const match = /^\/document\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]+)(?:\/(?:edit|view|preview))?\/?$/.exec(url?.pathname ?? '');
+  if (url?.origin !== 'https://docs.google.com' || !match || url.username || url.password) {
+    embedError.textContent = 'Enter a link to a Google Doc.';
+    return;
+  }
+  embedError.textContent = '';
+  openDocsPane(match[1], url.searchParams.get('tab'));
+  docsPane.scrollIntoView({ block: 'nearest' });
+});
+
+closeDocsButton.addEventListener('click', () => {
+  closeDocsPane();
+  if (!openDoc.hidden) openDoc.focus();
+  else embedLink.focus();
+});
+
 function clearPdf() {
   if (pdfUrl) URL.revokeObjectURL(pdfUrl);
   pdfUrl = undefined;
@@ -97,8 +144,9 @@ function showParagraph() {
 function showDraft(paragraphIndex = 0) {
   name.textContent = draft?.name ?? 'No resume selected';
   openDoc.hidden = !draft || draft.demo;
+  embedTest.hidden = Boolean(draft && !draft.demo);
   if (draft && !draft.demo) {
-    openDoc.href = `https://docs.google.com/document/d/${encodeURIComponent(draft.id)}/edit`;
+    openDoc.href = docUrl(draft.id);
   } else {
     openDoc.removeAttribute('href');
   }
@@ -119,7 +167,7 @@ async function readDraft() {
   snapshot = await readResume(token, draft.id);
   showDraft();
   if (snapshot.paragraphs.length) {
-    announce('Your copy is ready. Open Google Docs, then pair the tabs in Chrome Split View.');
+    announce('Your copy is ready in the Google Docs pane.');
   } else {
     announce('Your copy is ready. It has no lines this workspace can edit. Open it in Google Docs to continue.');
   }
@@ -157,6 +205,7 @@ choose.addEventListener('click', () => run(async () => {
   const copy = await copyResume(token, source.id, `${source.name} — ${title}`);
   clearPdf();
   draft = copy;
+  openDocsPane(copy.id);
   snapshot = undefined;
   showDraft();
   await readDraft();
@@ -165,6 +214,7 @@ choose.addEventListener('click', () => run(async () => {
 demo.addEventListener('click', () => {
   if (busy) return;
   clearPdf();
+  closeDocsPane();
   draft = { name: 'Sample resume · Demo', demo: true };
   mustReconnect = false;
   snapshot = { paragraphs: demoParagraphs.map((text) => ({ text })) };
@@ -221,7 +271,7 @@ apply.addEventListener('click', () => run(async () => {
     return;
   }
   showDraft(index);
-  announce('Edit applied. Check your live Google Doc in the other tab.');
+  announce('Edit applied. Check your Google Doc for the updated line.');
 }));
 
 preview.addEventListener('click', () => run(async () => {
@@ -250,6 +300,9 @@ reset?.addEventListener('click', () => {
   token = undefined;
   mustReconnect = false;
   job.value = '';
+  embedLink.value = '';
+  embedError.textContent = '';
+  closeDocsPane();
   if (role) role.value = '';
   clearPdf();
   showDraft();

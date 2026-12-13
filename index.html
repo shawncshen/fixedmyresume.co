@@ -25,6 +25,7 @@
     </div>
   </header>
 
+  <div class="workbench">
   <main class="shell">
     <div class="intro">
       <h1>Tailor your resume</h1>
@@ -52,13 +53,17 @@
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5m0-5-7 7m6 1v4H4V5h4"/></svg>
         </a>
       </div>
-      <details id="split-help">
-        <summary>Open side by side in Chrome</summary>
-        <div class="split-layout" aria-hidden="true">
-          <span>Job workspace</span>
-          <span>Google Docs</span>
-        </div>
-        <p>After choosing a resume, right-click <strong>Open Google Doc</strong> and select <strong>Open link in split view</strong>. Keep this workspace on the left and the Doc on the right.</p>
+      <details id="embed-test">
+        <summary>Test a Google Doc link</summary>
+        <form id="embed-form">
+          <label for="embed-link">Google Doc link</label>
+          <input id="embed-link" type="url" placeholder="https://docs.google.com/document/d/…" required>
+          <p class="muted">Use a blank Doc to test editing. Changes made in the embedded editor affect that document.</p>
+          <div class="actions">
+            <button class="secondary" type="submit">Load in right pane</button>
+          </div>
+          <p id="embed-error" class="muted" role="status"></p>
+        </form>
       </details>
     </section>
 
@@ -98,5 +103,16 @@
       </div>
     </section>
   </main>
+  <aside id="docs-pane" aria-labelledby="docs-heading" hidden>
+    <div class="docs-header">
+      <h2 id="docs-heading">Google Docs</h2>
+      <div class="docs-actions">
+        <a id="docs-fallback" class="button quiet" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+        <button id="close-docs" class="quiet" type="button">Close pane</button>
+      </div>
+    </div>
+    <iframe id="docs-frame" title="Google Docs document" referrerpolicy="no-referrer"></iframe>
+  </aside>
+  </div>
 </body>
 </html>
