@@ -1,6 +1,16 @@
 import { applyEdit, connectGoogle, copyResume, exportPdf, pickResume, preloadGoogle, readResume } from './google.js';
 
 const find = (id) => document.getElementById(id);
+const jobLinkForm = find('job-link-form');
+const jobLink = find('job-link');
+const loadJob = find('load-job');
+const pasteJob = find('paste-job');
+const jobSource = find('job-source');
+const jobLinkStatus = find('job-link-status');
+const importStatus = find('import-status');
+const jobPanel = find('job-panel');
+const connectPanel = find('connect-panel');
+const exportPanel = find('export-panel');
 const job = find('job-description');
 const role = find('role-name');
 const choose = find('choose-resume');
@@ -58,6 +68,9 @@ function syncControls() {
   const paragraph = selectedParagraph();
   const changed = replacement.value.trim() && replacement.value.trim() !== paragraph?.text.trim();
 
+  loadJob.disabled = busy || Boolean(draft && !draft.demo);
+  pasteJob.disabled = busy;
+  jobLink.disabled = loadJob.disabled;
   choose.disabled = busy;
   choose.textContent = mustReconnect ? 'Reconnect Google Drive' : chooseLabel;
   demo.disabled = busy;
@@ -89,6 +102,74 @@ async function run(action) {
   }
 }
 
+function openWorkspace() {
+  const firstOpen = docsPane.hidden;
+  docsPane.hidden = false;
+  jobPanel.hidden = false;
+  connectPanel.hidden = false;
+  exportPanel.hidden = false;
+  reset.hidden = false;
+  if (firstOpen) {
+    docsPane.classList.add('reveal');
+    docsPane.addEventListener('animationend', () => docsPane.classList.remove('reveal'), { once: true });
+  }
+}
+
+function postingText(html = '') {
+  if (!html) return '';
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  if (!template.content.firstElementChild && /<[a-z][^>]*>/i.test(template.content.textContent)) {
+    template.innerHTML = template.content.textContent;
+  }
+  for (const element of template.content.querySelectorAll('script, style, noscript')) element.remove();
+  for (const element of template.content.querySelectorAll('br, p, div, li, h1, h2, h3, h4, ul, ol')) {
+    element.after('\n');
+    if (element.tagName === 'LI') element.prepend('• ');
+  }
+  return template.content.textContent.replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+jobLinkForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  run(async () => {
+    const url = URL.parse(jobLink.value.trim());
+    if (url?.protocol !== 'https:' || url.username || url.password) {
+      jobLinkStatus.textContent = 'Enter a public HTTPS job posting link.';
+      return;
+    }
+
+    if (draft && !draft.demo) return;
+    jobLinkStatus.textContent = 'Checking the link…';
+    const posting = await fetch(`/job.json?url=${encodeURIComponent(url.href)}`)
+      .then((response) => response.ok ? response.json() : null)
+      .catch(() => null);
+    const description = posting && [
+      posting.text || postingText(posting.html),
+      ...(posting.sections ?? []).map(({ heading, html }) => [heading, postingText(html)].filter(Boolean).join('\n')),
+      posting.additional,
+    ].filter(Boolean).join('\n\n');
+
+    jobSource.href = url.href;
+    jobSource.hidden = false;
+    if (description) {
+      if (role) role.value = (posting.title || '').slice(0, 120);
+      job.value = description;
+      importStatus.textContent = '';
+    } else {
+      importStatus.textContent = 'Couldn’t import this posting. Open the source and paste the job description here.';
+    }
+    jobLinkStatus.textContent = '';
+    openWorkspace();
+    find('job-heading').focus();
+  });
+});
+
+pasteJob.addEventListener('click', () => {
+  openWorkspace();
+  job.focus();
+});
+
 function docUrl(id) {
   return `https://docs.google.com/document/d/${encodeURIComponent(id)}/edit`;
 }
@@ -99,11 +180,18 @@ function openDocsPane(id, tabId) {
   docsFallback.href = url.href;
   url.searchParams.set('embedded', 'true');
   if (docsFrame.src !== url.href) docsFrame.src = url.href;
-  docsPane.hidden = false;
+  openWorkspace();
+  docsFrame.hidden = false;
+  docsFallback.hidden = false;
+  closeDocsButton.hidden = Boolean(draft && !draft.demo);
+  embedTest.hidden = true;
 }
 
 function closeDocsPane() {
-  docsPane.hidden = true;
+  docsFrame.hidden = true;
+  docsFallback.hidden = true;
+  closeDocsButton.hidden = true;
+  embedTest.hidden = false;
   docsFrame.removeAttribute('src');
   docsFallback.removeAttribute('href');
 }
@@ -118,13 +206,12 @@ embedForm.addEventListener('submit', (event) => {
   }
   embedError.textContent = '';
   openDocsPane(match[1], url.searchParams.get('tab'));
-  docsPane.scrollIntoView({ block: 'nearest' });
+  if (matchMedia('(max-width: 58rem)').matches) docsPane.scrollIntoView({ block: 'start' });
 });
 
 closeDocsButton.addEventListener('click', () => {
   closeDocsPane();
-  if (!openDoc.hidden) openDoc.focus();
-  else embedLink.focus();
+  embedLink.focus();
 });
 
 function clearPdf() {
@@ -144,13 +231,12 @@ function showParagraph() {
 function showDraft(paragraphIndex = 0) {
   name.textContent = draft?.name ?? 'No resume selected';
   openDoc.hidden = !draft || draft.demo;
-  embedTest.hidden = Boolean(draft && !draft.demo);
   if (draft && !draft.demo) {
     openDoc.href = docUrl(draft.id);
   } else {
     openDoc.removeAttribute('href');
   }
-  if (reset) reset.hidden = !draft;
+  reset.hidden = docsPane.hidden;
 
   editPanel.hidden = !snapshot?.paragraphs.length;
   const options = (snapshot?.paragraphs ?? []).map((paragraph, index) => {
@@ -214,6 +300,7 @@ choose.addEventListener('click', () => run(async () => {
 demo.addEventListener('click', () => {
   if (busy) return;
   clearPdf();
+  openWorkspace();
   closeDocsPane();
   draft = { name: 'Sample resume · Demo', demo: true };
   mustReconnect = false;
@@ -300,13 +387,23 @@ reset?.addEventListener('click', () => {
   token = undefined;
   mustReconnect = false;
   job.value = '';
+  jobLink.value = '';
+  jobLinkStatus.textContent = '';
+  importStatus.textContent = '';
+  jobSource.hidden = true;
+  jobSource.removeAttribute('href');
+  jobPanel.hidden = true;
+  connectPanel.hidden = true;
+  exportPanel.hidden = true;
+  docsPane.hidden = true;
+  docsPane.classList.remove('reveal');
   embedLink.value = '';
   embedError.textContent = '';
   closeDocsPane();
   if (role) role.value = '';
   clearPdf();
   showDraft();
-  job.focus();
+  jobLink.focus();
   announce('Workspace cleared.');
 });
 

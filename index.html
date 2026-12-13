@@ -29,21 +29,36 @@
   <main class="shell">
     <div class="intro">
       <h1>Tailor your resume</h1>
-      <p>Keep the job description here while you edit a copy of your resume in Google Docs.</p>
+      <p>Open a job posting alongside your resume in Google Docs.</p>
+      <form id="job-link-form">
+        <label for="job-link">Job posting link</label>
+        <div class="job-link-row">
+          <input id="job-link" type="url" placeholder="https://company.com/careers/…" maxlength="2048" required>
+          <button id="load-job" class="primary" type="submit">Open workspace</button>
+        </div>
+        <p id="job-link-status" class="muted" role="status"></p>
+      </form>
+      <div class="actions start-actions">
+        <button id="paste-job" class="quiet" type="button">Paste a description</button>
+        <button id="start-demo" class="quiet" type="button">Try a sample</button>
+      </div>
     </div>
 
-    <section class="workspace" aria-labelledby="job-heading">
-      <h2 id="job-heading">Job description</h2>
+    <section id="job-panel" class="workspace" aria-labelledby="job-heading" hidden>
+      <div class="section-heading">
+        <h2 id="job-heading" tabindex="-1">Job description</h2>
+        <a id="job-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden>Open posting</a>
+      </div>
+      <p id="import-status" class="muted" role="status"></p>
       <label for="role-name">Role and company <span class="optional">Optional</span></label>
       <input id="role-name" type="text" maxlength="120" placeholder="e.g. Product Designer at Acme">
       <label for="job-description">Paste the posting</label>
       <textarea id="job-description" rows="6" placeholder="Paste the responsibilities and qualifications here…"></textarea>
     </section>
 
-    <section id="connect-panel" class="workspace" aria-labelledby="resume-heading">
+    <section id="connect-panel" class="workspace" aria-labelledby="resume-heading" hidden>
       <div class="section-heading">
         <h2 id="resume-heading">Google Docs resume</h2>
-        <button id="start-demo" class="quiet" type="button">Try a sample</button>
       </div>
       <p id="resume-name" class="muted">Choose your resume from Drive to make a separate copy for this role.</p>
       <div class="actions">
@@ -53,18 +68,7 @@
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5m0-5-7 7m6 1v4H4V5h4"/></svg>
         </a>
       </div>
-      <details id="embed-test">
-        <summary>Test a Google Doc link</summary>
-        <form id="embed-form">
-          <label for="embed-link">Google Doc link</label>
-          <input id="embed-link" type="url" placeholder="https://docs.google.com/document/d/…" required>
-          <p class="muted">Use a blank Doc to test editing. Changes made in the embedded editor affect that document.</p>
-          <div class="actions">
-            <button class="secondary" type="submit">Load in right pane</button>
-          </div>
-          <p id="embed-error" class="muted" role="status"></p>
-        </form>
-      </details>
+
     </section>
 
     <section id="edit-panel" class="workspace" aria-labelledby="edit-heading" hidden>
@@ -82,7 +86,7 @@
       </div>
     </section>
 
-    <section class="workspace export-section" aria-labelledby="export-heading">
+    <section id="export-panel" class="workspace export-section" hidden aria-labelledby="export-heading">
       <div>
         <h2 id="export-heading">Final PDF</h2>
         <p class="muted">Check line wraps and page breaks before downloading.</p>
@@ -107,11 +111,22 @@
     <div class="docs-header">
       <h2 id="docs-heading">Google Docs</h2>
       <div class="docs-actions">
-        <a id="docs-fallback" class="button quiet" target="_blank" rel="noopener noreferrer">Open in new tab</a>
-        <button id="close-docs" class="quiet" type="button">Close pane</button>
+        <a id="docs-fallback" class="button quiet" target="_blank" rel="noopener noreferrer" hidden>Open in new tab</a>
+        <button id="close-docs" class="quiet" type="button" hidden>Close document</button>
       </div>
     </div>
-    <iframe id="docs-frame" title="Google Docs document" referrerpolicy="no-referrer"></iframe>
+      <div id="embed-test" class="docs-empty">
+        <form id="embed-form">
+          <label for="embed-link">Google Doc link</label>
+          <input id="embed-link" type="url" placeholder="https://docs.google.com/document/d/…" required>
+          <p class="muted">Use a blank Doc to test editing. Changes made in the embedded editor affect that document.</p>
+          <div class="actions">
+            <button class="secondary" type="submit">Load in right pane</button>
+          </div>
+          <p id="embed-error" class="muted" role="status"></p>
+        </form>
+      </div>
+    <iframe id="docs-frame" title="Google Docs document" referrerpolicy="no-referrer" hidden></iframe>
   </aside>
   </div>
 </body>

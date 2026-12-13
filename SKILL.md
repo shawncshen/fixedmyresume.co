@@ -9,7 +9,7 @@ Fixed My Resume is a web app for tailoring an existing resume to a specific job.
 
 ## Product workflow
 
-1. Accept a job description as pasted text or a link. Keep paste available when a posting cannot be imported.
+1. Start with a job posting link or pasted text, then reveal the split workspace with a brief, reduced-motion-aware transition. Keep paste available when a posting cannot be imported.
 2. Ask for a resume if none is connected. Offer Google sign-in and let the user grant access to a private resume through the Drive picker.
 3. Show the job workspace on the left and the live Google Docs editor on the right in an experimental iframe. Offer a separate Google Docs tab if the embedded editor cannot open the document. Keep the suggestion review and chat in the job workspace. Show proposed changes as inline deletions and additions with a reason tied to the posting. Let the user accept, dismiss, or edit each proposal. Give individual suggestions a chat that can ask about missing details and propose a revised bullet using the user's answers.
 4. Keep a reusable bank of confirmed bullets grouped by past role. Suggest a subset for each posting and let the user swap bullets before exporting. Ask for confirmation when a proposed accomplishment, skill, or metric lacks supporting information.
