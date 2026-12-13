@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef3ef">
+  <meta name="description" content="Tailor a copy of your Google Docs resume to a job posting and preview your PDF.">
+  <title>Fixed My Resume</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23214f3b'/%3E%3Cpath d='M11 8.5h7l4 4v11H11zM18 8.5v4h4M14 16h5m-5 4h4' fill='none' stroke='%23fffef7' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="wordmark">
+        <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="currentColor"/>
+          <path d="M11 8.5h7l4 4v11H11zM18 8.5v4h4M14 16h5m-5 4h4"
+                fill="none" stroke="#fffef7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Fixed My Resume</span>
+      </div>
+      <button id="reset-session" class="quiet" type="button" hidden>Start over</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>Tailor your resume</h1>
+      <p>Keep the job description here while you edit a copy of your resume in Google Docs.</p>
+    </div>
+
+    <section class="workspace" aria-labelledby="job-heading">
+      <h2 id="job-heading">Job description</h2>
+      <label for="role-name">Role and company <span class="optional">Optional</span></label>
+      <input id="role-name" type="text" maxlength="120" placeholder="e.g. Product Designer at Acme">
+      <label for="job-description">Paste the posting</label>
+      <textarea id="job-description" rows="6" placeholder="Paste the responsibilities and qualifications here…"></textarea>
+    </section>
+
+    <section id="connect-panel" class="workspace" aria-labelledby="resume-heading">
+      <div class="section-heading">
+        <h2 id="resume-heading">Google Docs resume</h2>
+        <button id="start-demo" class="quiet" type="button">Try a sample</button>
+      </div>
+      <p id="resume-name" class="muted">Choose your resume from Drive to make a separate copy for this role.</p>
+      <div class="actions">
+        <button id="choose-resume" class="primary" type="button">Choose resume</button>
+        <a id="open-doc" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>
+          Open Google Doc
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5m0-5-7 7m6 1v4H4V5h4"/></svg>
+        </a>
+      </div>
+      <details id="split-help">
+        <summary>Open side by side in Chrome</summary>
+        <div class="split-layout" aria-hidden="true">
+          <span>Job workspace</span>
+          <span>Google Docs</span>
+        </div>
+        <p>After choosing a resume, right-click <strong>Open Google Doc</strong> and select <strong>Open link in split view</strong>. Keep this workspace on the left and the Doc on the right.</p>
+      </details>
+    </section>
+
+    <section id="edit-panel" class="workspace" aria-labelledby="edit-heading" hidden>
+      <h2 id="edit-heading">Edit a resume line</h2>
+      <label for="paragraph-select">Line from the document</label>
+      <select id="paragraph-select"></select>
+      <div class="original">
+        <span class="field-label">Current text</span>
+        <p id="original-text"></p>
+      </div>
+      <label for="replacement">Replacement text</label>
+      <textarea id="replacement" rows="3" maxlength="1000" placeholder="Enter the revised line…"></textarea>
+      <div class="actions">
+        <button id="apply-edit" class="primary" type="button">Apply to Doc</button>
+      </div>
+    </section>
+
+    <section class="workspace export-section" aria-labelledby="export-heading">
+      <div>
+        <h2 id="export-heading">Final PDF</h2>
+        <p class="muted">Check line wraps and page breaks before downloading.</p>
+      </div>
+      <button id="preview-pdf" class="secondary" type="button" disabled>Preview PDF</button>
+    </section>
+
+    <output id="status" class="status" role="status" aria-live="polite"></output>
+
+    <section id="pdf-panel" class="workspace preview" aria-labelledby="preview-heading" hidden>
+      <div class="section-heading">
+        <h2 id="preview-heading">PDF preview</h2>
+        <button id="close-pdf" class="quiet" type="button">Close preview</button>
+      </div>
+      <iframe id="pdf-frame" title="Resume PDF preview"></iframe>
+      <div class="actions">
+        <a id="download-pdf" class="button primary" download>Download PDF</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

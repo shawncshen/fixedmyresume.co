@@ -1,0 +1,13 @@
+{
+  "name": "fixedmyresume",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "check": "node --check server.js && node --check app.js && node --check google.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
