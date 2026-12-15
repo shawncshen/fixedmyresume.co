@@ -46,14 +46,21 @@
 
     <section id="job-panel" class="workspace" aria-labelledby="job-heading" hidden>
       <div class="section-heading">
-        <h2 id="job-heading" tabindex="-1">Job description</h2>
-        <a id="job-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden>Open posting</a>
+        <h2 id="job-heading" tabindex="-1">Job application</h2>
+        <a id="job-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden>Open in new tab</a>
       </div>
+      <div id="job-browser" hidden>
+        <p class="muted job-browser-note">If the page won’t display, open it in a new tab or use the description below.</p>
+        <iframe id="job-frame" title="Job posting and application" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
+      </div>
+      <details id="job-details" open>
+        <summary>Job description</summary>
       <p id="import-status" class="muted" role="status"></p>
       <label for="role-name">Role and company <span class="optional">Optional</span></label>
       <input id="role-name" type="text" maxlength="120" placeholder="e.g. Product Designer at Acme">
       <label for="job-description">Paste the posting</label>
       <textarea id="job-description" rows="6" placeholder="Paste the responsibilities and qualifications here…"></textarea>
+      </details>
     </section>
 
     <section id="connect-panel" class="workspace" aria-labelledby="resume-heading" hidden>

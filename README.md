@@ -20,7 +20,7 @@ The app requests per-file Drive access. The Google access token stays in browser
 
 ## Job links
 
-The start screen imports public Greenhouse, Lever, and Ashby postings using their job-board APIs. Other links and unavailable postings still open the split workspace with an **Open posting** link and a field to paste the description. The reveal animation respects reduced-motion preferences.
+The start screen opens job links directly in the left iframe without fetching or parsing their descriptions. Paste a description remains a separate option. The reveal animation respects reduced-motion preferences.
 
 ## Repository guide
 
@@ -32,3 +32,7 @@ The start screen imports public Greenhouse, Lever, and Ashby postings using thei
 - [SKILL.md](SKILL.md) defines the product workflow. [AGENTS.md](AGENTS.md) routes agents to those instructions.
 
 The current slice starts with manual bullet edits. Automatic suggestions, chat, the reusable bullet bank, and application history are subsequent milestones.
+
+## Embedded job page
+
+Opening a job link immediately loads the original posting in a sandboxed iframe on the left, alongside Google Docs on the right. The link flow hides the description form and does not import or parse the website. Open in new tab remains available because some job sites reject embedding through their response headers. The app does not bypass those restrictions. Clearing the workspace unloads the job frame.

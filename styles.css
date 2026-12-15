@@ -281,3 +281,14 @@ details p { margin-top: .5rem; }
 @media (max-width: 34rem) {
   .job-link-row { flex-wrap: wrap; }
 }
+
+#job-frame {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - 15rem);
+  min-height: 28rem;
+  border: 1px solid var(--control-line);
+  border-radius: .5rem;
+  background: white;
+}
+.job-browser-note { font-size: .8rem; margin: .5rem 0 .75rem; }

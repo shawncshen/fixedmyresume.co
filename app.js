@@ -115,21 +115,6 @@ function openWorkspace() {
   }
 }
 
-function postingText(html = '') {
-  if (!html) return '';
-  const template = document.createElement('template');
-  template.innerHTML = html;
-  if (!template.content.firstElementChild && /<[a-z][^>]*>/i.test(template.content.textContent)) {
-    template.innerHTML = template.content.textContent;
-  }
-  for (const element of template.content.querySelectorAll('script, style, noscript')) element.remove();
-  for (const element of template.content.querySelectorAll('br, p, div, li, h1, h2, h3, h4, ul, ol')) {
-    element.after('\n');
-    if (element.tagName === 'LI') element.prepend('• ');
-  }
-  return template.content.textContent.replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-}
-
 jobLinkForm.addEventListener('submit', (event) => {
   event.preventDefault();
   run(async () => {
@@ -140,33 +125,22 @@ jobLinkForm.addEventListener('submit', (event) => {
     }
 
     if (draft && !draft.demo) return;
-    jobLinkStatus.textContent = 'Checking the link…';
-    const posting = await fetch(`/job.json?url=${encodeURIComponent(url.href)}`)
-      .then((response) => response.ok ? response.json() : null)
-      .catch(() => null);
-    const description = posting && [
-      posting.text || postingText(posting.html),
-      ...(posting.sections ?? []).map(({ heading, html }) => [heading, postingText(html)].filter(Boolean).join('\n')),
-      posting.additional,
-    ].filter(Boolean).join('\n\n');
-
     jobSource.href = url.href;
     jobSource.hidden = false;
-    if (description) {
-      if (role) role.value = (posting.title || '').slice(0, 120);
-      job.value = description;
-      importStatus.textContent = '';
-    } else {
-      importStatus.textContent = 'Couldn’t import this posting. Open the source and paste the job description here.';
-    }
-    jobLinkStatus.textContent = '';
+    find('job-frame').src = url.href;
+    find('job-browser').hidden = false;
+    find('job-details').open = false;
     openWorkspace();
+    find('job-details').hidden = true;
+    jobLinkStatus.textContent = '';
     find('job-heading').focus();
   });
 });
 
 pasteJob.addEventListener('click', () => {
   openWorkspace();
+  find('job-details').hidden = false;
+  find('job-details').open = true;
   job.focus();
 });
 
@@ -268,7 +242,7 @@ choose.addEventListener('click', () => run(async () => {
     announce('Google Drive is still loading. Try again in a moment.', true);
     return;
   }
-  if (!job.value.trim()) {
+  if (!job.value.trim() && jobSource.hidden) {
     announce('Paste the job description before choosing your resume.', true);
     return;
   }
@@ -392,6 +366,10 @@ reset?.addEventListener('click', () => {
   importStatus.textContent = '';
   jobSource.hidden = true;
   jobSource.removeAttribute('href');
+  find('job-frame').removeAttribute('src');
+  find('job-browser').hidden = true;
+  find('job-details').hidden = false;
+  find('job-details').open = true;
   jobPanel.hidden = true;
   connectPanel.hidden = true;
   exportPanel.hidden = true;
